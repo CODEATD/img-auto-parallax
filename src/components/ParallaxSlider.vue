@@ -1,7 +1,7 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Swiper, SwiperSlide } from 'swiper/vue'
-import { EffectFade, Keyboard, Pagination } from 'swiper/modules'
+import { Keyboard, Pagination } from 'swiper/modules'
 
 const props = defineProps({
   photos: {
@@ -18,27 +18,46 @@ const props = defineProps({
   },
 })
 
-const modules = [EffectFade, Keyboard, Pagination]
+const modules = [Keyboard, Pagination]
 const activeIndex = ref(0)
 const swiperInstance = ref(null)
+const stageRef = ref(null)
+const stageWidth = ref(640)
+
+let resizeObserver = null
+let touchStartX = 0
+
+onMounted(() => {
+  if (!stageRef.value) return
+  stageWidth.value = stageRef.value.clientWidth || 640
+  resizeObserver = new ResizeObserver((entries) => {
+    const width = entries[0]?.contentRect?.width
+    if (width) stageWidth.value = width
+  })
+  resizeObserver.observe(stageRef.value)
+})
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+})
 
 const activePhoto = computed(() => props.photos[activeIndex.value] ?? props.photos[0])
 
-// Calcula ancho y alto exactos según el aspect ratio real de cada foto
+// Calcula ancho y alto exactos respetando el ancho real disponible y el aspect ratio
 const STAGE_MAX_HEIGHT = 480
 const STAGE_MAX_WIDTH = 640
-const STAGE_MIN_WIDTH = 280
 
 const frameSize = computed(() => {
   const { width, height } = activePhoto.value
   const ratio = width / height
+  const maxWidth = Math.min(STAGE_MAX_WIDTH, stageWidth.value)
 
   let targetWidth = Math.round(STAGE_MAX_HEIGHT * ratio)
-  targetWidth = Math.min(STAGE_MAX_WIDTH, Math.max(STAGE_MIN_WIDTH, targetWidth))
+  let targetHeight = STAGE_MAX_HEIGHT
 
-  let targetHeight = Math.round(targetWidth / ratio)
-  if (targetHeight > STAGE_MAX_HEIGHT) {
-    targetHeight = STAGE_MAX_HEIGHT
+  if (targetWidth > maxWidth) {
+    targetWidth = Math.round(maxWidth)
+    targetHeight = Math.round(targetWidth / ratio)
   }
 
   return { width: targetWidth, height: targetHeight }
@@ -62,16 +81,28 @@ const goPrev = () => {
 const goNext = () => {
   swiperInstance.value?.slideNext()
 }
+
+const onTouchStart = (event) => {
+  touchStartX = event.touches[0]?.clientX ?? 0
+}
+
+const onTouchEnd = (event) => {
+  const endX = event.changedTouches[0]?.clientX ?? 0
+  const deltaX = endX - touchStartX
+  if (Math.abs(deltaX) < 40) return
+  if (deltaX > 0) goPrev()
+  else goNext()
+}
 </script>
 
 <template>
-  <div class="flex w-full flex-col items-center gap-4">
+  <div ref="stageRef" class="flex w-full flex-col items-center gap-4">
     <!-- Escenario de altura estable para que los controles inferiores no salten -->
     <div class="flex w-full items-center justify-center sm:h-[524px]">
       <!-- Marco del visor con transición fluida de width -->
       <div
-        class="mx-auto w-full overflow-hidden rounded-xl border border-white/10 bg-[#0d0d0d] shadow-2xl shadow-black/60 transition-[width] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)]"
-        :style="{ width: `min(100%, ${frameSize.width}px)` }"
+        class="mx-auto overflow-hidden rounded-xl border border-white/10 bg-[#0d0d0d] shadow-2xl shadow-black/60 transition-[width] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        :style="{ width: `${frameSize.width}px` }"
       >
         <!-- Barra superior minimalista -->
         <div
@@ -85,56 +116,58 @@ const goNext = () => {
           </span>
         </div>
 
-        <!-- Viewport con transición fluida de height sincronizada con width -->
+        <!-- Viewport con transición fluida de height; la foto interior nunca se estira -->
         <div
-          class="relative w-full overflow-hidden bg-neutral-950 transition-[height] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          class="relative flex w-full items-center justify-center overflow-hidden bg-neutral-950 transition-[height] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)]"
           :style="{ height: `${frameSize.height}px` }"
+          @touchstart.passive="onTouchStart"
+          @touchend.passive="onTouchEnd"
         >
-          <Swiper
-            :modules="modules"
-            effect="fade"
-            :fade-effect="{ crossFade: true }"
-            :speed="350"
-            :loop="true"
-            :keyboard="{ enabled: true }"
-            :simulate-touch="false"
-            :pagination="{
-              el: '.parallax-pagination',
-              clickable: true,
-            }"
-            @swiper="onSwiper"
-            @slideChange="onSlideChange"
-            class="h-full w-full"
-          >
-            <SwiperSlide v-for="(photo, index) in photos" :key="photo.id" class="h-full w-full">
+          <Transition name="photo-fade" mode="out-in">
+            <div
+              :key="activePhoto.id"
+              class="shrink-0"
+              :style="{
+                width: `${frameSize.width}px`,
+                height: `${frameSize.height}px`,
+              }"
+            >
               <img-auto-parallax
-                v-if="index === activeIndex"
-                :src="photo.src"
-                :alt="photo.alt"
-                :width="photo.width"
-                :height="photo.height"
+                :src="activePhoto.src"
+                :alt="activePhoto.alt"
+                :width="activePhoto.width"
+                :height="activePhoto.height"
                 :strength="parallaxEnabled ? '0.06' : '0'"
                 focus-depth="0.5"
                 :focus-blur="focusEnabled ? '0.4' : '0'"
                 focus-blur-on="hover"
                 smoothing="300"
                 :idle="parallaxEnabled ? 'sway' : 'none'"
-                class="block h-full w-full object-cover"
+                class="block h-full w-full"
               />
-              <img
-                v-else
-                :src="photo.src"
-                :alt="photo.alt"
-                :width="photo.width"
-                :height="photo.height"
-                loading="lazy"
-                class="block h-full w-full object-cover"
-              />
-            </SwiperSlide>
-          </Swiper>
+            </div>
+          </Transition>
         </div>
       </div>
     </div>
+
+    <!-- Controlador Swiper desacoplado del resize: dots, loop y teclado siempre confiables -->
+    <Swiper
+      :modules="modules"
+      :loop="true"
+      :speed="250"
+      :keyboard="{ enabled: true }"
+      :pagination="{
+        el: '.parallax-pagination',
+        clickable: true,
+      }"
+      @swiper="onSwiper"
+      @slideChange="onSlideChange"
+      class="pointer-events-none h-0 w-full overflow-hidden opacity-0"
+      aria-hidden="true"
+    >
+      <SwiperSlide v-for="photo in photos" :key="photo.id" />
+    </Swiper>
 
     <!-- Controles: flechas con Remix Icon + dots -->
     <div class="relative z-10 flex items-center justify-center gap-3">

@@ -7,6 +7,20 @@
   --color-brand: #f1bd19;
 }
 
+/* Transición limpia del visor sin estirar el canvas WebGPU */
+.photo-fade-enter-active {
+  transition: opacity 240ms ease-out;
+}
+
+.photo-fade-leave-active {
+  transition: opacity 150ms ease-in;
+}
+
+.photo-fade-enter-from,
+.photo-fade-leave-to {
+  opacity: 0;
+}
+
 /* Paginación de Swiper estilo píldora */
 .parallax-pagination {
   display: flex;
