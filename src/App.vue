@@ -44,21 +44,23 @@ const focusEnabled = ref(true)
           href="https://codeatd.dev/"
           target="_blank"
           rel="noopener noreferrer"
-          class="text-neutral-300 underline decoration-white/20 underline-offset-4 transition-colors hover:text-brand"
+          class="inline-flex items-center gap-1 text-neutral-300 underline decoration-white/20 underline-offset-4 transition-colors hover:text-brand"
         >
           CODE ATD
+          <i class="ri-arrow-right-up-line text-xs leading-none" aria-hidden="true" />
         </a>
         <span aria-hidden="true">·</span>
-        <span>WebComponent creado por</span>
+        <span>Impulsado por</span>
         <a
           href="https://github.com/antfu/img-auto-parallax"
           target="_blank"
           rel="noopener noreferrer"
-          class="text-neutral-300 underline decoration-white/20 underline-offset-4 transition-colors hover:text-white"
+          class="inline-flex items-center gap-1 text-neutral-300 underline decoration-white/20 underline-offset-4 transition-colors hover:text-white"
         >
-          Anthony Fu (antfu/img-auto-parallax)
+          <i class="ri-github-line text-xs leading-none" aria-hidden="true" />
+          antfu/img-auto-parallax
         </a>
       </div>
     </footer>
   </div>
-</template>F
+</template>

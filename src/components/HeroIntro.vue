@@ -35,7 +35,7 @@ const emit = defineEmits(['toggle-parallax', 'toggle-focus'])
       </p>
     </div>
 
-    <!-- Toggles: Parallax and Focus -->
+    <!-- Toggles: Parallax y Focus -->
     <div class="w-full max-w-md space-y-2.5 border-y border-white/10 py-4">
       <p class="font-mono text-[11px] uppercase tracking-wider text-neutral-500">
         Efectos activos (Breakdown)
@@ -57,6 +57,7 @@ const emit = defineEmits(['toggle-parallax', 'toggle-focus'])
             :class="parallaxEnabled ? 'bg-emerald-400' : 'bg-neutral-600'"
             aria-hidden="true"
           />
+          <i class="ri-stack-line text-sm leading-none" aria-hidden="true" />
           Parallax
           <span class="font-mono text-[10px] opacity-65">strength</span>
         </button>
@@ -77,6 +78,7 @@ const emit = defineEmits(['toggle-parallax', 'toggle-focus'])
             :class="focusEnabled ? 'bg-emerald-400' : 'bg-neutral-600'"
             aria-hidden="true"
           />
+          <i class="ri-focus-3-line text-sm leading-none" aria-hidden="true" />
           Focus Blur
           <span class="font-mono text-[10px] opacity-65">hover</span>
         </button>
@@ -86,21 +88,22 @@ const emit = defineEmits(['toggle-parallax', 'toggle-focus'])
     <!-- CTAs -->
     <div class="flex flex-wrap items-center gap-3">
       <a
-        href="https://github.com/antfu/img-auto-parallax"
+        href="https://github.com/CODEATD/img-auto-parallax"
         target="_blank"
         rel="noopener noreferrer"
         class="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-neutral-950 transition-colors hover:bg-neutral-200"
       >
-        Ver repo de antfu
-        <span aria-hidden="true">→</span>
+        <i class="ri-github-fill text-base leading-none" aria-hidden="true" />
+        Ver en GitHub
       </a>
       <a
         href="https://codeatd.dev/"
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-medium text-neutral-200 transition-colors hover:border-brand/50 hover:text-white"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-medium text-neutral-200 transition-colors hover:border-brand/50 hover:text-white"
       >
-        Hecho por CODE ATD
+        Portafolio CODE ATD
+        <i class="ri-arrow-right-up-line text-base leading-none" aria-hidden="true" />
       </a>
     </div>
   </div>
