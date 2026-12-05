@@ -7,31 +7,6 @@
   --color-brand: #f1bd19;
 }
 
-/* Crossfade estable sin recalcular translate3d durante la animación de width/height */
-.parallax-swiper .swiper-wrapper {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform: none !important;
-}
-
-.parallax-swiper .swiper-slide {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  transform: none !important;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 420ms ease !important;
-}
-
-.parallax-swiper .swiper-slide.swiper-slide-active {
-  opacity: 1;
-  pointer-events: auto;
-  z-index: 1;
-}
-
 /* Paginación de Swiper estilo píldora */
 .parallax-pagination {
   display: flex;

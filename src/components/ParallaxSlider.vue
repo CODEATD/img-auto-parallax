@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { Swiper, SwiperSlide } from 'swiper/vue'
-import { Keyboard, Pagination } from 'swiper/modules'
+import { EffectFade, Keyboard, Pagination } from 'swiper/modules'
 
 const props = defineProps({
   photos: {
@@ -18,13 +18,13 @@ const props = defineProps({
   },
 })
 
-const modules = [Keyboard, Pagination]
+const modules = [EffectFade, Keyboard, Pagination]
 const activeIndex = ref(0)
 const swiperInstance = ref(null)
 
 const activePhoto = computed(() => props.photos[activeIndex.value] ?? props.photos[0])
 
-// Calcula ancho y alto exactos según el aspect ratio para animar sin saltos ni temblor
+// Calcula ancho y alto exactos según el aspect ratio real de cada foto
 const STAGE_MAX_HEIGHT = 480
 const STAGE_MAX_WIDTH = 640
 const STAGE_MIN_WIDTH = 280
@@ -54,6 +54,14 @@ const onSwiper = (swiper) => {
 const onSlideChange = (swiper) => {
   activeIndex.value = swiper.realIndex
 }
+
+const goPrev = () => {
+  swiperInstance.value?.slidePrev()
+}
+
+const goNext = () => {
+  swiperInstance.value?.slideNext()
+}
 </script>
 
 <template>
@@ -62,7 +70,7 @@ const onSlideChange = (swiper) => {
     <div class="flex w-full items-center justify-center sm:h-[524px]">
       <!-- Marco del visor con transición fluida de width -->
       <div
-        class="mx-auto w-full overflow-hidden rounded-xl border border-white/10 bg-[#0d0d0d] shadow-2xl shadow-black/60 transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[width]"
+        class="mx-auto w-full overflow-hidden rounded-xl border border-white/10 bg-[#0d0d0d] shadow-2xl shadow-black/60 transition-[width] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)]"
         :style="{ width: `min(100%, ${frameSize.width}px)` }"
       >
         <!-- Barra superior minimalista -->
@@ -79,12 +87,14 @@ const onSlideChange = (swiper) => {
 
         <!-- Viewport con transición fluida de height sincronizada con width -->
         <div
-          class="relative w-full overflow-hidden bg-neutral-950 transition-[height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[height]"
+          class="relative w-full overflow-hidden bg-neutral-950 transition-[height] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)]"
           :style="{ height: `${frameSize.height}px` }"
         >
           <Swiper
             :modules="modules"
-            :speed="420"
+            effect="fade"
+            :fade-effect="{ crossFade: true }"
+            :speed="350"
             :loop="true"
             :keyboard="{ enabled: true }"
             :simulate-touch="false"
@@ -94,9 +104,9 @@ const onSlideChange = (swiper) => {
             }"
             @swiper="onSwiper"
             @slideChange="onSlideChange"
-            class="parallax-swiper h-full w-full"
+            class="h-full w-full"
           >
-            <SwiperSlide v-for="(photo, index) in photos" :key="photo.id">
+            <SwiperSlide v-for="(photo, index) in photos" :key="photo.id" class="h-full w-full">
               <img-auto-parallax
                 v-if="index === activeIndex"
                 :src="photo.src"
@@ -127,10 +137,10 @@ const onSlideChange = (swiper) => {
     </div>
 
     <!-- Controles: flechas con Remix Icon + dots -->
-    <div class="flex items-center justify-center gap-3">
+    <div class="relative z-10 flex items-center justify-center gap-3">
       <button
         type="button"
-        @click="swiperInstance?.slidePrev()"
+        @click="goPrev"
         aria-label="Imagen anterior"
         class="grid size-8 cursor-pointer place-items-center rounded-full border border-white/10 text-base text-neutral-400 transition-colors hover:border-white/30 hover:text-white"
       >
@@ -141,7 +151,7 @@ const onSlideChange = (swiper) => {
 
       <button
         type="button"
-        @click="swiperInstance?.slideNext()"
+        @click="goNext"
         aria-label="Imagen siguiente"
         class="grid size-8 cursor-pointer place-items-center rounded-full border border-white/10 text-base text-neutral-400 transition-colors hover:border-white/30 hover:text-white"
       >
